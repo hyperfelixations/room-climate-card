@@ -100,7 +100,7 @@ test("I18N-02: all supported base languages are individually selectable via conf
 });
 
 test("I18N-02: regional HA locales resolve to the supported base language", () => {
-  for (const [locale, expected] of [["es-MX", "es"], ["ru-RU", "ru"], ["pl-PL", "pl"], ["ko-KR", "ko"], ["ja-JP", "ja"], ["zh-CN", "zh"], ["hu-HU", "hu"]]) {
+  for (const [locale, expected] of [["es-MX", "es"], ["ru-RU", "ru"], ["pl-PL", "pl"], ["ko-KR", "ko"], ["ja-JP", "ja"], ["zh-CN", "zh"], ["hu-HU", "hu"], ["ca-ES", "ca"]]) {
     const hass = mkHass({ "sensor.avg": mkState("sensor.avg", 22, TEMPERATURE) }, locale);
     const el = env.createCard({ entity: "sensor.avg" }, hass);
     assert.equal(el._language(), expected, `locale=${locale}`);
@@ -117,6 +117,7 @@ test("I18N-02: every new language has native representative card text instead of
     ja: { title: "温度", avg: "住宅平均", noData: "データなし" },
     zh: { title: "温度", avg: "全屋平均", noData: "无数据" },
     hu: { title: "Hőmérséklet", avg: "Otthoni átlag", noData: "Nincs adat" },
+    ca: { title: "Temperatura", avg: "Mitjana de casa", noData: "Sense dades" },
   };
   for (const [lang, text] of Object.entries(expected)) {
     const el = env.createCard({ entity: "sensor.avg", language: lang }, hassDe);
@@ -138,6 +139,7 @@ test("I18N-02: new language locales drive decimal/group separators and their own
     ja: "1,234.5",
     zh: "1,234.5",
     hu: "1234,5",
+    ca: "1.234,5",
   };
   for (const [lang, expectedNumber] of Object.entries(expectedNumbers)) {
     const el = env.createCard({ entity: "sensor.avg", language: lang }, hassDe);
@@ -157,6 +159,7 @@ test("I18N-02: JS-derived classification is localized, while HA-provided value_l
     ja: "暑い",
     zh: "炎热",
     hu: "Forró",
+    ca: "Calorós",
   };
   const hass = mkHass({
     "sensor.avg": mkState("sensor.avg", 26, {
@@ -303,6 +306,22 @@ test("I18N-02: Latvian room grammar follows the zero/one/other plural categories
     el._t("subtitle.aboveComfort", { diff: "1 °C", count: 1, total: 21, adjective: "siltas" }),
     /1\/21 telpa ir siltas\.$/,
     "total=21 must use the nominative-singular one-category noun form"
+  );
+  env.cleanup(el);
+});
+
+test("I18N-02: Catalan rooms are \"estances\", and the predicative adjective agrees with them", () => {
+  const el = env.createCard({ entity: "sensor.avg", language: "ca" }, hassDe);
+  assert.equal(el._t("hint.roomsUnavailable", { count: 1 }), "1 estança no està disponible ara.");
+  assert.equal(el._t("hint.roomsUnavailable", { count: 3 }), "3 estances no estan disponibles ara.");
+  assert.equal(
+    el._t("subtitle.aboveComfort", { diff: "1,0 °C", count: 1, total: 1, adjective: el._t("adjective.warm") }),
+    "Mitjana 1,0 °C per sobre del confort · 1/1 estances càlides.",
+    "the fraction keeps the plural noun, so it always agrees with the plural adjective"
+  );
+  assert.equal(
+    el._t("subtitle.belowComfort", { diff: "1,0 °C", count: 2, total: 5, adjective: el._t("adjective.cool") }),
+    "Mitjana 1,0 °C per sota del confort · 2/5 estances fresques."
   );
   env.cleanup(el);
 });

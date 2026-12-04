@@ -25,4 +25,5 @@ export const NUMBER_LOCALE_BY_LANGUAGE = {
   sv: "sv-SE",
   lv: "lv-LV",
   hu: "hu-HU",
+  ca: "ca-ES",
 };

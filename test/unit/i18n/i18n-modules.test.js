@@ -276,7 +276,7 @@ test("resolveLanguage() reads Home Assistant's settings in priority order", () =
 
 test("resolveLanguage() reduces a regional locale to its base language", () => {
   const { resolveLanguage } = translateModule;
-  for (const [locale, expected] of [["de-AT", "de"], ["es-MX", "es"], ["ZH-Hans", "zh"], ["nb-NO", "nb"], ["hu-HU", "hu"]]) {
+  for (const [locale, expected] of [["de-AT", "de"], ["es-MX", "es"], ["ZH-Hans", "zh"], ["nb-NO", "nb"], ["hu-HU", "hu"], ["ca-ES", "ca"]]) {
     assert.equal(resolveLanguage(null, { locale: { language: locale } }), expected, locale);
   }
 });
@@ -384,6 +384,8 @@ test("getPluralCategory() reports the real CLDR categories for complex languages
   assert.equal(getPluralCategory("en", 2), "other");
   assert.equal(getPluralCategory("hu", 1), "one");
   assert.equal(getPluralCategory("hu", 2), "other");
+  assert.equal(getPluralCategory("ca", 1), "one");
+  assert.equal(getPluralCategory("ca", 2), "other");
 });
 
 test("selectPlural() picks the matching form and falls back to `other`", () => {
