@@ -31,7 +31,7 @@ individual rooms below. The card follows your dashboard's light or dark theme.
   `outdoor`, `fridge`, and `freezer` for temperature, plus custom profiles in YAML
 - Built-in color palettes, ramps made from one to three colors, and custom
   palettes in YAML
-- Translated into 17 languages, following your Home Assistant language setting
+- Translated into 18 languages, following your Home Assistant language setting
 - Flexible layouts through the `show:` block, from the full card to compact
   combinations of headers, values, views, and room chips
 - Optional YAML for views, bands, markers, footers, chips, the carousel, and

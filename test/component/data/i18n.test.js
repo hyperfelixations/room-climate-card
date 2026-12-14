@@ -100,7 +100,7 @@ test("I18N-02: all supported base languages are individually selectable via conf
 });
 
 test("I18N-02: regional HA locales resolve to the supported base language", () => {
-  for (const [locale, expected] of [["es-MX", "es"], ["ru-RU", "ru"], ["pl-PL", "pl"], ["ko-KR", "ko"], ["ja-JP", "ja"], ["zh-CN", "zh"], ["hu-HU", "hu"], ["ca-ES", "ca"]]) {
+  for (const [locale, expected] of [["es-MX", "es"], ["ru-RU", "ru"], ["pl-PL", "pl"], ["ko-KR", "ko"], ["ja-JP", "ja"], ["zh-CN", "zh"], ["hu-HU", "hu"], ["ca-ES", "ca"], ["da-DK", "da"]]) {
     const hass = mkHass({ "sensor.avg": mkState("sensor.avg", 22, TEMPERATURE) }, locale);
     const el = env.createCard({ entity: "sensor.avg" }, hass);
     assert.equal(el._language(), expected, `locale=${locale}`);
@@ -118,6 +118,7 @@ test("I18N-02: every new language has native representative card text instead of
     zh: { title: "温度", avg: "全屋平均", noData: "无数据" },
     hu: { title: "Hőmérséklet", avg: "Otthoni átlag", noData: "Nincs adat" },
     ca: { title: "Temperatura", avg: "Mitjana de casa", noData: "Sense dades" },
+    da: { title: "Temperatur", avg: "Hjemmets gennemsnit", noData: "Ingen data" },
   };
   for (const [lang, text] of Object.entries(expected)) {
     const el = env.createCard({ entity: "sensor.avg", language: lang }, hassDe);
@@ -140,11 +141,16 @@ test("I18N-02: new language locales drive decimal/group separators and their own
     zh: "1,234.5",
     hu: "1234,5",
     ca: "1.234,5",
+    da: "1.234,5",
   };
   for (const [lang, expectedNumber] of Object.entries(expectedNumbers)) {
     const el = env.createCard({ entity: "sensor.avg", language: lang }, hassDe);
     assert.equal(el._fmt(1234.5, 1), expectedNumber, `lang=${lang}: number locale`);
-    const clock = lang === "ko" ? /^(오전|오후) \d{1,2}:\d{2}$/ : /^\d{2}:\d{2}$/;
+    const clock = lang === "ko"
+      ? /^(오전|오후) \d{1,2}:\d{2}$/
+      : lang === "da"
+        ? /^\d{2}\.\d{2}$/
+        : /^\d{2}:\d{2}$/;
     assert.match(el._formatTime("2026-07-24T13:05:00Z"), clock, `lang=${lang}: the language's clock`);
     env.cleanup(el);
   }
@@ -160,6 +166,7 @@ test("I18N-02: JS-derived classification is localized, while HA-provided value_l
     zh: "炎热",
     hu: "Forró",
     ca: "Calorós",
+    da: "Varmt",
   };
   const hass = mkHass({
     "sensor.avg": mkState("sensor.avg", 26, {
