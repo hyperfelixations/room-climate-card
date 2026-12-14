@@ -23,8 +23,9 @@ import { sv } from "./languages/sv.js";
 import { lv } from "./languages/lv.js";
 import { hu } from "./languages/hu.js";
 import { ca } from "./languages/ca.js";
+import { da } from "./languages/da.js";
 
-export const TRANSLATIONS = { en, de, nl, fr, it, es, ru, pl, uk, ko, ja, zh, nb, sv, lv, hu, ca };
+export const TRANSLATIONS = { en, de, nl, fr, it, es, ru, pl, uk, ko, ja, zh, nb, sv, lv, hu, ca, da };
 
 // Load-time only: the check has to run where the assembled table first exists.
 verifyTranslationKeyParity(TRANSLATIONS, DEFAULT_LANGUAGE);
